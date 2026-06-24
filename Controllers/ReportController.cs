@@ -79,10 +79,12 @@ public class ReportsController(TmsDbContext context) : ControllerBase
 
         return Ok(list);
     }
+
+    //***********
     //Paginate 
     [HttpGet("students/page/{page}")]
     public async Task<IActionResult> GetStudents(int page){
-        int pageSize = 15;
+        int pageSize =3;
 
         var student =await context.Students
         .OrderBy(s=> s.Name)
