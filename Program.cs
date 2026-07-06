@@ -29,7 +29,7 @@ builder.Services.AddOptions<PaymentOptions>()
 // ProblemDetails registration
 builder.Services.AddProblemDetails();
 
-builder.Services.AddProblemDetails();
+
 builder.Host.UseDefaultServiceProvider(options =>
 {
     options.ValidateScopes = true;
@@ -104,9 +104,9 @@ context.Students.AddRange(students);
 
     var courses = new List<Course>
 {
-    new() { Code = "CS-101", Title = "Introduction to ComputerScience", Capacity = 30 },
-    new() { Code = "CS-201", Title = "Data Structures and Algorithms", Capacity = 25 },
-    new() { Code = "MAT-101", Title = "Calculus I", Capacity =40 }
+    new() { Code = "CS-101", Title = "Introduction to ComputerScience", MaxCapacity = 30 },
+    new() { Code = "CS-201", Title = "Data Structures and Algorithms", MaxCapacity = 25 },
+    new() { Code = "MAT-101", Title = "Calculus I", MaxCapacity =40 }
 };
 context.Courses.AddRange(courses);
 
@@ -119,6 +119,7 @@ new() { StudentId = students[1].Id, CourseId = courses[0].Id, Grade = 2.8m },
 new() { StudentId = students[3].Id, CourseId = courses[1].Id, Grade = 3.9m }
 };
 context.Enrollments.AddRange(enrollments);
+
 context.SaveChanges();
 }
 }

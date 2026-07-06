@@ -9,7 +9,7 @@ public DbSet<Course> Courses => Set<Course>();
 public DbSet<Enrollment> Enrollments => Set<Enrollment>();
 public DbSet<Assessment> Assessment=> Set<Assessment>();
 public DbSet<Certificate> Certificate => Set<Certificate>();
-
+//To connect to configuration
 protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TmsDbContext).Assembly);

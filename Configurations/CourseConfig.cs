@@ -16,7 +16,11 @@ public class CourseConfig: IEntityTypeConfiguration<Course>
                .IsRequired()
                .HasMaxLength(100);
 
-        builder.Property(c => c.Capacity)
-               .IsRequired();
+        builder.HasIndex(c => c.Code)
+               .IsUnique();
+
+       builder.HasMany(c => c.Enrollments)
+              .WithOne(e => e.Course)
+              .HasForeignKey(e => e.CourseId);
     }
 }

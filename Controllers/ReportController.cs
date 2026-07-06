@@ -108,5 +108,65 @@ public class ReportsController(TmsDbContext context) : ControllerBase
 
         return Ok(list);
     }
+    //Bad Qurey to acess a data
+   [HttpGet("bad")]
+public async Task<IActionResult> Bad(CancellationToken cancellationToken)
+{
+    var students = await context.Students
+        .AsNoTracking()
+        .ToListAsync(cancellationToken);
 
+    foreach (var s in students)
+    {
+        var count = await context.Enrollments
+            .AsNoTracking()
+            .CountAsync(e => e.StudentId == s.Id, cancellationToken);
+
+        Console.WriteLine($"{s.Name}: {count} enrollments");
+    }
+
+    return Ok();
+}
+//Good Qurey to acess a data
+[HttpGet("good")]
+public async Task<IActionResult> Good(CancellationToken cancellationToken)
+{
+    var report = await context.Students
+        .AsNoTracking()
+        .Select(s => new
+        {
+            s.Name,
+            EnrollmentCount = s.Enrollments.Count
+        })
+        .ToListAsync(cancellationToken);
+
+    foreach (var r in report)
+    {
+        Console.WriteLine($"{r.Name}: {r.EnrollmentCount} enrollments");
+    }
+
+    return Ok(report);
+}
+[HttpGet("students/admin")]
+public async Task <IActionResult> AdminStudents(){
+    var students = await context.Students
+            .IgnoreQueryFilters()
+            .ToListAsync();
+
+    return Ok(students);
+}
+
+[HttpPut("archive")]
+public async Task<IActionResult> ArchiveOldEnrollments(CancellationToken cancellationToken)
+{
+    var cutoff = new DateTime(2025, 1, 1);
+
+    await context.Enrollments
+        .Where(e => e.EnrolledAt < cutoff)
+        .ExecuteUpdateAsync(s => s
+            .SetProperty(e => e.IsArchived, true),
+            cancellationToken);
+
+    return Ok("Archive completed.");
+}
 }

@@ -21,5 +21,12 @@ public class StudentConfig: IEntityTypeConfiguration<Student>
 
         builder.Property(s => s.IsActive)
             .IsRequired();
+        //for DTO behind sence in EF
+         builder.Property<DateTime>("LastUpdated");
+         //for Concurrency
+         builder.Property(s => s.Version)
+         .IsRowVersion();
+
+         builder.HasQueryFilter(s => !s.IsDeleted);
     }
 }
