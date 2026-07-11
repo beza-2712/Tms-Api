@@ -1,7 +1,21 @@
-using Tms.Api.Entities;
-namespace Tms.Api.Services;
+using TmsApi.Dtos;
+
+namespace TmsApi.Service;
+
 public interface ICourseService
 {
-Task<Course?> GetByIdAsync(int id, CancellationToken ct);
-Task<Course> CreateAsync(Course course, CancellationToken ct);
+    Task<CourseResponseDto?> GetByIdAsync(
+        int id,
+        CancellationToken ct);
+
+    Task<CourseResponseDto> CreateAsync(
+        CreateCourseRequest request,
+        CancellationToken ct);
+
+    Task<bool> CodeExistsAsync(
+        string code,
+        CancellationToken ct);
+    Task<PagedResponse<CourseResponseDto>> GetCoursesAsync(
+        PagedRequest request,
+        CancellationToken ct);
 }

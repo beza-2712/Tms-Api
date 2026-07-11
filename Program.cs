@@ -5,11 +5,18 @@ using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using TmsApi.Data;
 using TmsApi.Entities;
+using TmsApi.Service;
+using TmsApi.Persistence;
+using TmsApi.Filters;
+
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi(); // Required for MapOpenApi and MapScalarApiReference
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<AuditLogFilter>();
+});
 
 // Authentication / Authorization
 builder.Services
@@ -39,7 +46,7 @@ builder.Services.AddDbContext<TmsDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("TmsDatabase"))
     .LogTo(Console.WriteLine, LogLevel.Information) // Log SQL to output window
     .EnableSensitiveDataLogging()); // Show parameters in query logs (dev only)
-
+ builder.Services.AddScoped<ICourseService, CourseService>();
 var app = builder.Build();
 
 // Middleware order
@@ -122,5 +129,15 @@ context.Enrollments.AddRange(enrollments);
 
 context.SaveChanges();
 }
+}
+////////M6_s2
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+
+    var context = scope.ServiceProvider
+        .GetRequiredService<TmsDbContext>();
+
+    await DataSeeder.SeedAsync(context);
 }
 app.Run();
